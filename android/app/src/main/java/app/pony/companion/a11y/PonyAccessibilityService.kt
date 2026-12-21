@@ -87,12 +87,16 @@ class PonyAccessibilityService : AccessibilityService() {
     }
 
     /** The UI tree as text, one block per window, topmost first. */
-    fun uiTree(displayId: Int = Display.DEFAULT_DISPLAY, hidden: Set<String> = emptySet()): String {
+    fun uiTree(
+        displayId: Int = Display.DEFAULT_DISPLAY,
+        hidden: Set<String> = emptySet(),
+        maxText: Int = UiTreeDumper.SHORT_TEXT,
+    ): String {
         val windows = orderedWindows(displayId)
         if (windows.isEmpty()) {
             val root = rootInActiveWindow ?: return "(no active window)"
             return try {
-                if (root.packageName?.toString() in hidden) "(call screen hidden)" else UiTreeDumper.dump(root)
+                if (root.packageName?.toString() in hidden) "(call screen hidden)" else UiTreeDumper.dump(root, maxText)
             } finally {
                 runCatching { root.recycle() }
             }
@@ -112,7 +116,7 @@ class PonyAccessibilityService : AccessibilityService() {
                     .append(" bounds=").append(bounds.left).append(',').append(bounds.top)
                     .append(',').append(bounds.right).append(',').append(bounds.bottom)
                     .append('\n')
-                val body = if (root == null) "" else UiTreeDumper.dump(root)
+                val body = if (root == null) "" else UiTreeDumper.dump(root, maxText)
                 if (body.isBlank() || body == "(no active window)") {
                     out.append("  (no readable nodes here — read the screenshot for this window)\n")
                 } else {

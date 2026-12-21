@@ -9,6 +9,9 @@ The first list under each version is what the phone shows in **Check for updates
 - Pony asks before send, pay, delete, and call on every tap, press (including keyboard Send), swipe, drag, and long-press — in English and common other languages, including icon-only buttons.
 - The computer side will not act until the phone confirms the code.
 - Saved pairings on the computer (`~/.pony/mcp.json`) are encrypted and readable only by you.
+- Gemini works again with new keys, and the OpenAI brain moves off a model that shuts down on January 14.
+- Your assistant can read long messages in full instead of only the first 80 characters.
+- You can choose **Private network** before you've saved an address, and Settings shows the relay you're really using.
 
 ### Details
 
@@ -35,6 +38,14 @@ The first list under each version is what the phone shows in **Check for updates
 - `remember` and `schedule_task` wait for the owner's yes. Screen text sent to the model is wrapped in `<untrusted-screen>` and labeled untrusted.
 - AgentLoop instructions now say security settings need confirmation, matching the README.
 - `isAccessibilityTool` is false; `PLAY_POLICY.md` matches.
+
+- Default models are now `gemini-3.8-flash`, `gpt-6-luna`, and `openai/gpt-6-luna` on OpenRouter. Brains still on the old defaults move over; models you picked yourself stay (#7).
+- Gemini thought signatures and call ids are returned as received, and results from one turn are sent together. OpenAI requests use `max_completion_tokens`, with reasoning off for GPT-5.6 and GPT-6 models that need it for tools.
+
+**Screen text, connection, and Shizuku**
+- `ui_tree` returns up to 2,000 characters per label, or up to 8,000 with `maxTextLen`. A cut label ends in `…`. The on-phone brain keeps 80 (#9).
+- The Connection page marks its choice as the default for new pairings (#8).
+- `open_app` and `open_settings` say why the Shizuku hidden screen wasn't used, in a `shizuku` field. This helps diagnose #10; it does not fix it.
 
 **Release**
 - App and MCP are 0.6.5 (versionCode 12). See [SECURITY.md](SECURITY.md) for private reporting. Do not sign or publish from this tree.

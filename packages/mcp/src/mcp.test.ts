@@ -243,6 +243,12 @@ describe("pony mcp", () => {
     expect(textOf(tree)).toContain("TextView");
     expect(textOf(tree)).toContain("[password]");
 
+    const longer = await caller.callTool({ name: "ui_tree", arguments: { maxTextLen: 5000 } });
+    expect(longer.isError).toBeFalsy();
+    expect(phone.calls.filter((call) => call.op === "ui_tree").at(-1)?.params).toMatchObject({ maxTextLen: 5000 });
+    const tooLong = await caller.callTool({ name: "ui_tree", arguments: { maxTextLen: 9000 } });
+    expect(tooLong.isError).toBe(true);
+
     const home = await caller.callTool({ name: "key", arguments: { key: "home" } });
     expect(JSON.parse(textOf(home)).result).toMatchObject({ key: "home" });
 

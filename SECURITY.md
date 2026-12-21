@@ -4,7 +4,7 @@
 
 Please report security issues **privately** through GitHub Security Advisories:
 
-https://github.com/oroplex/pony/security/advisories/new
+https://github.com/KarlMagenDavid/pony/security/advisories/new
 
 Do not open a public issue, pull request, or discussion for a previously
 undisclosed vulnerability. Include the affected version, what you observed, and

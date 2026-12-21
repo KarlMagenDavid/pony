@@ -156,10 +156,19 @@ export function createPonyMcp(options: ControllerOptions): PonyMcp {
     {
       title: "UI tree",
       description:
-        "Read the accessibility tree as text. Password fields are shown as [password] and their contents are not included.",
-      inputSchema: z.object(displayArgs),
+        "Read the accessibility tree as text. Password fields are shown as [password] and their contents are not included. A label longer than maxTextLen is cut and ends in \u2026; ask again with a larger maxTextLen to read the rest.",
+      inputSchema: z.object({
+        maxTextLen: z
+          .number()
+          .int()
+          .min(1)
+          .max(8_000)
+          .optional()
+          .describe("Most characters per label (default 2000)."),
+        ...displayArgs,
+      }),
     },
-    async (args) => textResult(() => controller.uiTree(displayOf(args))),
+    async (args) => textResult(() => controller.uiTree(displayOf(args), args.maxTextLen)),
   );
 
   server.registerTool(

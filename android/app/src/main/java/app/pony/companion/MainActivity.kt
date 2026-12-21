@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
     private val shizukuListener = Shizuku.OnRequestPermissionResultListener { _, result ->
         vm.shizukuGranted = result == PackageManager.PERMISSION_GRANTED
         if (vm.shizukuGranted) vm.updateShizuku(true)
-        vm.note = if (vm.shizukuGranted) "Shizuku granted. Apps can run on the hidden shell display." else "Shizuku did not grant access."
+        vm.note = if (vm.shizukuGranted) "Shizuku granted. Pony will try the hidden screen the next time it opens an app." else "Shizuku did not grant access."
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

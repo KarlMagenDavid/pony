@@ -458,7 +458,10 @@ private fun Screen(route: Route, vm: PonyViewModel, actions: PonyActions, scanne
                 version = vm.versionName,
                 versionCode = vm.versionCode,
                 brainLabel = if (vm.builtinBrain) vm.activeBrain?.name ?: "On this phone" else grok,
-                connectionLabel = if (vm.connectionCloud) "Pony Cloud" else "Private network",
+                connectionLabel = connectionLabel(
+                    session.relay.takeIf { session.connection == Connection.Connected || session.connection == Connection.Reconnecting },
+                    vm.connectionCloud,
+                ),
                 sessionLength = vm.sessionLength,
                 autoReconnect = vm.autoReconnect,
                 connected = session.connection == Connection.Connected || session.connection == Connection.Reconnecting,

@@ -133,6 +133,8 @@ export interface CommandParams {
    */
   background?: boolean;
   display?: "main" | "background";
+  /** For `ui_tree`: the most characters to return per label (default 2,000, at most 8,000). A cut label ends in `…`. */
+  maxTextLen?: number;
   /** For `done`: false when the task didn't succeed. */
   ok?: boolean;
   /** For `done`: the requestId it finishes. The phone ignores a `done` for a task that is no longer current. */

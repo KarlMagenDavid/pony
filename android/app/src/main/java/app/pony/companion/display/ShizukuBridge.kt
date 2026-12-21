@@ -51,6 +51,9 @@ object ShizukuBridge {
         }
     }
 
+    /** Whether Pony's helper is running inside Shizuku, not just permitted to. */
+    fun connected(): Boolean = remote.get() != null
+
     fun launch(context: Context, component: String, displayId: Int): Boolean {
         val service = bind(context) ?: return false
         return try {

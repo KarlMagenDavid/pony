@@ -311,8 +311,8 @@ export class PhoneController {
     return this.command("open_settings", withDisplay(base, opts), 30_000, req);
   }
 
-  async uiTree(opts?: DisplayOpts): Promise<CommandResult> {
-    return this.command("ui_tree", withDisplay({}, opts));
+  async uiTree(opts?: DisplayOpts, maxTextLen?: number): Promise<CommandResult> {
+    return this.command("ui_tree", withDisplay(maxTextLen === undefined ? {} : { maxTextLen }, opts));
   }
 
   async screenshot(opts?: DisplayOpts): Promise<CommandResult> {

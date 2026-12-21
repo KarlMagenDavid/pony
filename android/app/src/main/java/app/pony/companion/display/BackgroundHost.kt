@@ -22,7 +22,14 @@ data class ScreenTarget(
     val warnText: String? = null,
 )
 
-data class OpenResult(val ok: Boolean, val error: String?, val target: ScreenTarget, val deferredMs: Long = 0L)
+data class OpenResult(
+    val ok: Boolean,
+    val error: String?,
+    val target: ScreenTarget,
+    val deferredMs: Long = 0L,
+    /** Why the Shizuku hidden screen wasn't used, from [ShellReport]. */
+    val shizuku: String? = null,
+)
 
 /**
  * Owns the secondary display and reports honestly where an app ended up.
@@ -127,8 +134,15 @@ object BackgroundHost {
             val ok = start(context, intent, null)
             return OpenResult(ok, if (ok) null else "app_not_found", main(context, null, null), wait.waitedMs)
         }
-        if (VoicePrefs.shizukuEnhanced(context) && ShizukuBridge.granted()) {
-            openWithShell(context, packageName, intent)?.let { return it }
+        var shizuku: String? = null
+        if (VoicePrefs.shizukuEnhanced(context)) {
+            if (ShizukuBridge.granted()) {
+                val shell = openWithShell(context, packageName, intent)
+                shell.opened?.let { return it }
+                shizuku = shell.reason
+            } else {
+                shizuku = ShellReport.NOT_GRANTED
+            }
         }
         val (width, height) = DisplayPolicy.screenSize(context)
         val host = own ?: VirtualDisplayHost(context.applicationContext).also { own = it }
@@ -146,6 +160,7 @@ object BackgroundHost {
                 false,
                 DisplayPolicy.BACKGROUND_REFUSED,
                 main(context, null, DisplayPolicy.refusedText(label)),
+                shizuku = shizuku,
             )
         }
         val wait = beforeMain()
@@ -160,6 +175,7 @@ object BackgroundHost {
             if (ok) null else "app_not_found",
             if (ok) main(context, fallback?.warn, fallback?.warnText) else main(context, null, null),
             wait.waitedMs,
+            shizuku,
         )
     }
 
@@ -198,26 +214,28 @@ object BackgroundHost {
         }
     }
 
-    private fun openWithShell(context: Context, packageName: String, intent: Intent): OpenResult? {
+    private class ShellTry(val opened: OpenResult?, val reason: String?)
+
+    private fun openWithShell(context: Context, packageName: String, intent: Intent): ShellTry {
         val (width, height) = DisplayPolicy.screenSize(context)
         val id = ShizukuBridge.ensureDisplay(context, width, height, context.resources.displayMetrics.densityDpi)
-        if (id <= 0) return null
         // An untrusted shell display can't host another app: am start would bounce
         // it onto the main screen without the owner's say-so. Leave that to the
         // consent-gated full-screen path below.
-        if (!ShizukuBridge.trusted(context)) return null
+        val blocked = ShellReport.display(ShizukuBridge.connected(), id, id > 0 && ShizukuBridge.trusted(context))
+        if (blocked != null) return ShellTry(null, blocked)
         runCatching { ShizukuBridge.setImePolicy(context, id) }
         // Use the intent's own component. Only fall back to the launcher activity
         // for a launcher intent — a settings-action intent must not be redirected
         // to com.android.settings' home screen.
         val component = intent.component?.flattenToShortString()
             ?: (if (isLauncherIntent(intent)) resolveComponent(context, packageName) else null)
-            ?: return null
+            ?: return ShellTry(null, ShellReport.NO_ACTIVITY)
         val launched = ShizukuBridge.launch(context, component, id)
-        if (!launched && !landed(context, packageName, id, launchOk = false)) return null
-        if (!landed(context, packageName, id, launchOk = launched)) return null
+        if (!launched && !landed(context, packageName, id, launchOk = false)) return ShellTry(null, ShellReport.APP_REFUSED)
+        if (!landed(context, packageName, id, launchOk = launched)) return ShellTry(null, ShellReport.APP_REFUSED)
         fallback = null
-        return OpenResult(true, null, ScreenTarget("background", id, width, height, null))
+        return ShellTry(OpenResult(true, null, ScreenTarget("background", id, width, height, null)), null)
     }
 
     private fun isLauncherIntent(intent: Intent): Boolean =
