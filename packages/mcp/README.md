@@ -1,5 +1,7 @@
 # pony-mcp
 
+> Pony was retired on December 21, 2026 and is no longer maintained. See the [main README](../../README.md).
+
 MCP server for [Pony](https://pony.karlmagendavid.com): it lets an AI assistant see and drive your Android phone through the Pony app, over an end-to-end encrypted relay.
 
 You need the Pony app on an Android 11+ phone (see the [project README](https://github.com/KarlMagenDavid/pony#install)) and Node.js 20+.
@@ -35,7 +37,7 @@ Then point the MCP host at `http://127.0.0.1:43123/mcp` (localhost only).
 | --- | --- | --- |
 | `--listen` | `PONY_LISTEN=1` | Keep the pairing and accept asks typed or spoken on the phone |
 | `--http <port>` | | Serve streamable HTTP on 127.0.0.1 instead of stdio |
-| `--relay <url>` | `PONY_RELAY` | Relay URL (default `https://relay.pony.karlmagendavid.com`) |
+| `--relay <url>` | `PONY_RELAY` | Relay URL. Set this to your own relay; the built-in default, Pony Cloud, is offline |
 | `--client <name>` | `PONY_CLIENT_NAME` | Name shown on the phone |
 | `--state <path>` | `PONY_STATE` | Pairing file for listen mode |
 | `--help` | | Show usage |

@@ -1,4 +1,14 @@
-# Pony
+# Pony (retired)
+
+> **Pony was retired on December 21, 2026.** It is no longer maintained, and Pony Cloud and the in-app updates are offline.
+>
+> **If you have Pony 0.6.4 or older on your phone, please uninstall it.** It has known security problems, and no update is coming.
+>
+> The code here includes the 0.6.5 security fixes. They were never released as an app or tried on a real phone, so test before you rely on them. The license is MIT: you're welcome to fork Pony and carry it on.
+
+Thank you to everyone who tried it, reported bugs, and sent security findings.
+
+The rest of this page describes Pony as it was built.
 
 **Pony is the hands. You pick the brain.**
 
@@ -6,9 +16,6 @@ Pony is a harness for your Android phone. Claude, Grok, Gemini, OpenAI, or any M
 
 The agent never needs a vendor SDK. Pony shares the screen, reads the UI tree, and performs the gestures. You choose which model — or which MCP host — is in charge.
 
-- **Site:** [pony.karlmagendavid.com](https://pony.karlmagendavid.com)
-- **APK:** [pony-latest.apk](https://github.com/KarlMagenDavid/pony/releases/latest/download/pony-latest.apk), the signed APK for the current release. Signed APKs are published on [GitHub Releases](https://github.com/KarlMagenDavid/pony/releases/latest). [latest.json](https://download.pony.karlmagendavid.com/latest.json) lists the current signed version and its SHA-256.
-- **Code:** [github.com/KarlMagenDavid/pony](https://github.com/KarlMagenDavid/pony)
 - **This tree:** 0.6.5 (versionCode 12), MIT licensed
 
 ## What it is
@@ -35,7 +42,7 @@ Pick whichever fits. The phone side is the same app in every case.
 | **Any MCP host**: Claude Desktop, Claude Code, Cursor, and others | The Pony MCP server ([below](#mcp-setup)) | Yes, Node.js 20+ |
 | **Grok Bot**, through the [Pony template](https://x.ai/bot/Kh1wQPniQK4R2l9k3XE1L) | A Grok Bot account. No API key. | No |
 
-The default relay is Pony Cloud at `https://relay.pony.karlmagendavid.com`. A private relay — including Tailscale or your own machine — is a first-class choice. End-to-end encryption stays on in every mode.
+The old default relay, Pony Cloud, is offline. To use this code you need your own relay (see `relay/` and `docker-compose.yml`), for example over Tailscale. End-to-end encryption stays on in every mode.
 
 ## Requirements
 
@@ -47,10 +54,7 @@ Distribution is a sideloaded APK, not Google Play. See [PLAY_POLICY.md](PLAY_POL
 
 ## Install
 
-1. On the phone, download [pony-latest.apk](https://github.com/KarlMagenDavid/pony/releases/latest/download/pony-latest.apk) and open it. If Android asks, allow your browser to install unknown apps. (Optional: check the file against the SHA-256 above.)
-2. Open Pony, read what it does, and agree to the privacy promise.
-3. Turn on **Pony control** in **Settings › Accessibility**. On Android 13 and newer the switch may be greyed out: first open Pony's **App info**, tap the **⋮** menu, and choose **Allow restricted settings**.
-4. Run the first task if you like (Pony opens Calculator and adds 2 + 2).
+There is no app to download any more. [Build it from source](#build-from-source).
 
 ## Pair a brain
 
@@ -91,7 +95,7 @@ Point the MCP host at `http://127.0.0.1:43123/mcp`. For a stdio host, launch the
     "pony": {
       "command": "/absolute/path/to/pony/node_modules/.bin/tsx",
       "args": ["/absolute/path/to/pony/packages/mcp/src/cli.ts", "--listen"],
-      "env": { "PONY_RELAY": "https://relay.pony.karlmagendavid.com" }
+      "env": { "PONY_RELAY": "https://your-relay.example.com" }
     }
   }
 }
@@ -157,7 +161,7 @@ $ANDROID_HOME/build-tools/36.0.0/apksigner sign --ks /path/to/your-release.jks \
   --out pony-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 
-Settings → Check for updates reads `https://download.pony.karlmagendavid.com/latest.json` and only installs an APK signed with the same certificate as the app already on the phone. A self-built install will not accept the official update stream.
+**Check for updates** in the app no longer works, because its download server is offline.
 
 ## Layout
 
@@ -173,7 +177,7 @@ android/        Pony Companion app (Kotlin, Jetpack Compose)
 ```bash
 docker compose up --build        # relay on :8787
 npm run listen                   # print each ask from the phone
-npm run pair -- --relay https://relay.pony.karlmagendavid.com
+npm run pair -- --relay https://your-relay.example.com
 ```
 
 Relay environment is documented in [`relay/.env.example`](relay/.env.example). What changed in each release is in [CHANGELOG.md](CHANGELOG.md).

@@ -2,7 +2,9 @@
 
 The first list under each version is what the phone shows in **Check for updates**. Keep those lines short and in plain English.
 
-## 0.6.5
+## 0.6.5 (never released)
+
+Pony was retired before this version shipped. These changes are in the source only.
 
 - Pairing is a real gate: screen sharing and commands stay off until you tap **It matches** on the phone.
 - A pairing link from another app or a browser always shows the six-digit code first. It never starts capture on its own.

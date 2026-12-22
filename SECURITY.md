@@ -1,14 +1,9 @@
 # Security
 
-## Reporting a vulnerability
+## No longer maintained
 
-Please report security issues **privately** through GitHub Security Advisories:
-
-https://github.com/KarlMagenDavid/pony/security/advisories/new
-
-Do not open a public issue, pull request, or discussion for a previously
-undisclosed vulnerability. Include the affected version, what you observed, and
-steps that reproduce it when you can.
+Pony was retired on December 21, 2026. Security reports are no longer being
+handled, and no fixes are coming. Please uninstall version 0.6.4 or older.
 
 ## Credits
 
