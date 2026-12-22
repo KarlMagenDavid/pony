@@ -9,6 +9,7 @@ import app.pony.companion.a11y.RetryLadder
 import app.pony.companion.a11y.TapStrategy
 import app.pony.companion.a11y.TextEntry
 import app.pony.companion.a11y.TypeMode
+import app.pony.companion.a11y.UiTreeDumper
 import app.pony.companion.intent.ImeSettings
 import app.pony.companion.intent.SettingsIntents
 import org.json.JSONObject
@@ -298,6 +299,7 @@ object ScreenRouter {
             if (opened.ok && opened.target.displayId == Display.DEFAULT_DISPLAY) expected = packageName
             val fields = mutableMapOf<String, Any?>("packageName" to packageName, "app" to BackgroundHost.appLabel(context, packageName))
             if (opened.deferredMs > 0) fields["deferredMs"] = opened.deferredMs
+            opened.shizuku?.let { fields["shizuku"] = it }
             ActionResult(opened.ok, opened.error, opened.target, fields)
         }
     }
@@ -327,6 +329,7 @@ object ScreenRouter {
             if (opened.ok && opened.target.displayId == Display.DEFAULT_DISPLAY) expected = resolvedPkg
             val fields = mutableMapOf<String, Any?>("settings" to name)
             if (opened.deferredMs > 0) fields["deferredMs"] = opened.deferredMs
+            opened.shizuku?.let { fields["shizuku"] = it }
             ActionResult(opened.ok, opened.error, opened.target, fields)
         }
     }
@@ -355,7 +358,13 @@ object ScreenRouter {
             val target = targetFor(context, params)
             val a11y = PonyAccessibilityService.instance ?: return@work off(target)
             val hidden = if (target.displayId == Display.DEFAULT_DISPLAY) CallGuard.protectedPackages(context) else emptySet()
-            val text = a11y.uiTree(target.displayId, hidden)
+            // No params means the on-phone brain; a paired assistant always sends some.
+            val maxText = if (params == null) {
+                UiTreeDumper.SHORT_TEXT
+            } else {
+                UiTreeDumper.textLimit(if (params.has("maxTextLen")) params.optInt("maxTextLen", UiTreeDumper.DEFAULT_TEXT) else null)
+            }
+            val text = a11y.uiTree(target.displayId, hidden, maxText)
             val pkg = a11y.foregroundPackage(target.displayId)
             if (target.displayId == Display.DEFAULT_DISPLAY) expected = pkg ?: expected
             ActionResult(true, null, target, mapOf("tree" to text, "foreground" to pkg) + windowFields(a11y, target, null, null))
